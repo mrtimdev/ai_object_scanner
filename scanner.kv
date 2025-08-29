@@ -1,0 +1,85 @@
+#:kivy 2.0.0
+#:import dp kivy.metrics.dp
+
+<ScannerScreen>:
+    orientation: 'vertical'
+    padding: dp(10)
+    spacing: dp(10)
+    
+    BoxLayout:
+        size_hint_y: None
+        height: dp(60)
+        spacing: dp(10)
+        
+        Button:
+            text: 'Take Photo'
+            on_press: root.capture_image()
+            disabled: root.is_processing
+        
+        Button:
+            text: 'Select Image'
+            on_press: root.select_image()
+            disabled: root.is_processing
+        
+        Button:
+            text: 'Detect Objects'
+            on_press: root.detect_objects()
+            disabled: root.is_processing or root.current_image is None
+        
+        Button:
+            text: 'Clear'
+            on_press: root.clear_results()
+            disabled: root.is_processing
+    
+    Label:
+        size_hint_y: None
+        height: dp(30)
+        text: root.status_text
+        text_size: self.width, None
+        halign: 'center'
+        valign: 'middle'
+    
+    ScrollView:
+        Image:
+            id: image_display
+            size_hint: None, None
+            allow_stretch: True
+            keep_ratio: True
+    
+    BoxLayout:
+        size_hint_y: None
+        height: dp(200)
+        orientation: 'vertical'
+        
+        Label:
+            text: 'Detected Objects'
+            size_hint_y: None
+            height: dp(30)
+            bold: True
+        
+        ScrollView:
+            RecycleView:
+                id: objects_rv
+                viewclass: 'ObjectLabel'
+                data: [{'text': item} for item in root.detected_objects]
+                
+                RecycleBoxLayout:
+                    default_size: None, dp(40)
+                    default_size_hint: 1, None
+                    size_hint_y: None
+                    height: self.minimum_height
+                    orientation: 'vertical'
+    
+    ProgressBar:
+        size_hint_y: None
+        height: dp(10)
+        max: 1
+        value: 1 if root.is_processing else 0
+
+<ObjectLabel@Label>:
+    size_hint_y: None
+    height: dp(40)
+    text_size: self.width, None
+    halign: 'left'
+    valign: 'middle'
+    padding_x: dp(10)
